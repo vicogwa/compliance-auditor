@@ -1,0 +1,80 @@
+name: Audit Script CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    name: Lint shell scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install shellcheck
+        run: sudo apt-get install -y shellcheck
+
+      - name: Run shellcheck on audit script
+        run: shellcheck -S warning scripts/audit.sh
+
+      - name: Run shellcheck on any helper scripts
+        run: |
+          find scripts/ -name "*.sh" -print0 | xargs -0 shellcheck -S warning
+
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install bats
+        run: |
+          sudo apt-get install -y bats
+
+      - name: Run bats test suite
+        run: bats tests/audit.bats
+
+  integration:
+    name: Integration test (Docker required)
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start a compliant test container
+        run: |
+          docker run -d \
+            --name test-compliant \
+            --user 1000:1000 \
+            --read-only \
+            --memory 128m \
+            --cpus 0.5 \
+            --health-cmd "echo ok" \
+            --health-interval 10s \
+            alpine sleep 300
+
+      - name: Run audit against test container
+        env:
+          REPORT_DIR: /tmp/reports
+          METRICS_DIR: /tmp/metrics
+          TRUSTED_REGISTRIES: "alpine,docker.io/library"
+        run: |
+          mkdir -p /tmp/reports /tmp/metrics
+          bash scripts/audit.sh || true
+
+      - name: Validate JSON report is well-formed
+        run: |
+          latest=$(ls -t /tmp/reports/report_*.json | head -1)
+          python3 -c "import json,sys; json.load(open('$latest')); print('JSON valid')"
+
+      - name: Validate Prometheus metrics file exists
+        run: |
+          test -f /tmp/metrics/compliance.prom && echo "Metrics file present"
+          grep -q "compliance_score_percent" /tmp/metrics/compliance.prom
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f test-compliant || true

@@ -1,0 +1,26 @@
+{
+  "timestamp": "20240115T143022Z",
+  "epoch": 1705329022,
+  "host": "prod-worker-01",
+  "score_percent": 73,
+  "total": 15,
+  "passed": 11,
+  "failed": 4,
+  "checks": [
+    {"id": "C01", "name": "No containers running as root",         "status": "FAIL",   "detail": "Running as root: api-gateway, legacy-worker"},
+    {"id": "C02", "name": "All containers have health checks",     "status": "PASS",   "detail": ""},
+    {"id": "C03", "name": "No unexpected exposed ports",           "status": "FAIL",   "detail": "Unexpected ports: legacy-worker:5432/tcp"},
+    {"id": "C04", "name": "All images from trusted registries",    "status": "PASS",   "detail": ""},
+    {"id": "C05", "name": "No secrets in plain text env vars",     "status": "FAIL",   "detail": "Suspected secrets: api-gateway (DATABASE_URL), api-gateway (SECRET)"},
+    {"id": "C06", "name": "Disk usage below 80%",                  "status": "PASS",   "detail": ""},
+    {"id": "C07", "name": "All containers have CPU limits",        "status": "PASS",   "detail": ""},
+    {"id": "C08", "name": "All containers have memory limits",     "status": "PASS",   "detail": ""},
+    {"id": "C09", "name": "No privileged containers",              "status": "PASS",   "detail": ""},
+    {"id": "C10", "name": "Containers use read-only root filesystem", "status": "FAIL", "detail": "Writable root fs: api-gateway, redis-cache, postgres-db, legacy-worker"},
+    {"id": "C11", "name": "No containers using host network mode", "status": "PASS",   "detail": ""},
+    {"id": "C12", "name": "Docker daemon not exposed on TCP 2375", "status": "PASS",   "detail": ""},
+    {"id": "C13", "name": "No containers sharing host PID namespace", "status": "PASS", "detail": ""},
+    {"id": "C14", "name": "No images older than 90 days",          "status": "PASS",   "detail": ""},
+    {"id": "C15", "name": "Docker Content Trust is enabled",       "status": "PASS",   "detail": ""}
+  ]
+}

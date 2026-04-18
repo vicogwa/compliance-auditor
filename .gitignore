@@ -1,0 +1,20 @@
+# Generated reports — never commit live output
+reports/report_*.json
+reports/report_*.txt
+
+# Prometheus metrics file — generated at runtime
+metrics/compliance.prom
+
+# Keep the metrics and reports folders but ignore their contents
+!reports/sample_report.json
+!reports/.gitkeep
+!metrics/.gitkeep
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Docker secrets if anyone accidentally creates them
+*.env
+.env
+secrets/

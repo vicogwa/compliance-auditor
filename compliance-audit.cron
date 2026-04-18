@@ -1,0 +1,40 @@
+# /etc/cron.d/compliance-audit
+# Runs the infrastructure compliance audit every hour.
+# Output is appended to /var/log/compliance-audit.log.
+# Prometheus metrics are written to the node_exporter textfile directory.
+#
+# Environment variables:
+#   REPORT_DIR          — where JSON and text reports are written
+#   METRICS_DIR         — where the .prom file is written (node_exporter picks it up)
+#   TRUSTED_REGISTRIES  — comma-separated list of allowed image registry prefixes
+#   DISK_THRESHOLD      — integer percentage above which C06 fails (default 80)
+
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+
+# Audit every hour at :05 past
+REPORT_DIR=/var/log/compliance-reports
+METRICS_DIR=/var/lib/node_exporter/textfile_collector
+TRUSTED_REGISTRIES=docker.io/myorg,ghcr.io/myorg,123456789.dkr.ecr.us-east-1.amazonaws.com
+DISK_THRESHOLD=80
+
+5 * * * * root /opt/compliance-auditor/scripts/audit.sh >> /var/log/compliance-audit.log 2>&1
+
+# Rotate logs weekly — keep 4 weeks of history
+# Add to /etc/logrotate.d/compliance-audit:
+#
+# /var/log/compliance-audit.log {
+#     weekly
+#     rotate 4
+#     compress
+#     missingok
+#     notifempty
+# }
+#
+# /var/log/compliance-reports/report_*.json {
+#     weekly
+#     rotate 12
+#     compress
+#     missingok
+#     notifempty
+# }
